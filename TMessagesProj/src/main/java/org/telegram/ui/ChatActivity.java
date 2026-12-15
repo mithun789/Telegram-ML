@@ -1732,6 +1732,8 @@ public class ChatActivity extends BaseFragment implements
 
     private final static int chat_menu_topic_create = 73;
     private final static int chat_menu_topics_panel = 75;
+    private final static int scam_shield_trust_card = 76;
+    private boolean scamShieldNoteShown;
 
     private final static int id_chat_compose_panel = 1000;
 
@@ -4011,6 +4013,8 @@ public class ChatActivity extends BaseFragment implements
                     }
                 } else if (id == mute) {
                     toggleMute(false);
+                } else if (id == scam_shield_trust_card) {
+                    org.telegram.ui.Components.ScamShieldAlerts.showTrustCard(ChatActivity.this, currentUser);
                 } else if (id == add_shortcut) {
                     try {
                         getMediaDataController().installShortcut(currentUser.id, MediaDataController.SHORTCUT_TYPE_USER_OR_CHAT);
@@ -4500,6 +4504,9 @@ public class ChatActivity extends BaseFragment implements
             updateTranslateItemVisibility();
             if (currentChat != null && !currentChat.creator && !ChatObject.hasAdminRights(currentChat)) {
                 headerItem.lazilyAddSubItem(report, R.drawable.msg_report, LocaleController.getString(R.string.ReportChat));
+            }
+            if (currentUser != null && !currentUser.self && !currentUser.bot && org.telegram.messenger.safety.ScamShield.getInstance().isEnabled()) {
+                headerItem.lazilyAddSubItem(scam_shield_trust_card, R.drawable.msg_policy, LocaleController.getString(R.string.ScamShieldTrustMenu));
             }
             if (currentUser != null && currentUser.id != UserObject.VERIFY && currentUser.id != UserObject.REPLY_BOT) {
                 addContactItem = headerItem.lazilyAddSubItem(share_contact, R.drawable.msg_addcontact, LocaleController.getString(R.string.AddToContacts));
@@ -28548,6 +28555,11 @@ public class ChatActivity extends BaseFragment implements
     public void onBecomeFullyVisible() {
         isFullyVisible = true;
         super.onBecomeFullyVisible();
+        if (!scamShieldNoteShown && currentUser != null && currentEncryptedChat == null && chatMode == 0) {
+            scamShieldNoteShown = true;
+            // Scam Shield: a short note when a private chat is with an account that looks risky.
+            org.telegram.ui.Components.ScamShieldAlerts.maybeShowStrangerNote(this, currentUser);
+        }
         if (showCloseChatDialogLater) {
             showDialog(closeChatDialog);
         }

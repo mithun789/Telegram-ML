@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Scam Shield: on-device protection against scam links, fake sites and risky accounts. -->
+<resources>
+    <string name="ScamShield">Scam Shield</string>
+    <string name="ScamShieldSettingsInfo">Checks links, files and messages for scams on this phone</string>
+
+    <string name="ScamShieldBadgeTrusted">🛡 Trusted link</string>
+    <string name="ScamShieldBadgeNoRedFlags">🛡 No red flags</string>
+    <string name="ScamShieldBadgeSuspicious">⚠️ Suspicious link</string>
+    <string name="ScamShieldBadgeDangerous">⛔ Dangerous link</string>
+    <string name="ScamShieldBadgeMaybeScam">⚠️ Possible scam</string>
+    <string name="ScamShieldBadgeScam">⛔ Looks like a scam</string>
+
+    <string name="ScamShieldDangerousTitle">This link looks dangerous</string>
+    <string name="ScamShieldSuspiciousTitle">Check this link first</string>
+    <string name="ScamShieldSite">Site: %1$s</string>
+    <string name="ScamShieldImitates">It looks like %1$s, but it isn\'t their site.</string>
+    <string name="ScamShieldWhy">Why:</string>
+    <string name="ScamShieldWhatsInside">What\'s inside:</string>
+    <string name="ScamShieldDownloads">Downloads a file: %1$s</string>
+    <string name="ScamShieldShortLink">A short link that hides where it really goes.</string>
+    <string name="ScamShieldBlockThisSite">Block %1$s on this phone</string>
+    <string name="ScamShieldBlocked">%1$s is blocked on this phone</string>
+    <string name="ScamShieldGoBack">Go back</string>
+    <string name="ScamShieldOpenAnyway">Open anyway</string>
+    <string name="ScamShieldInspect">Inspect</string>
+
+    <string name="ScamShieldInspectTitle">Inspect this link?</string>
+    <string name="ScamShieldInspectExplain">Your phone will follow the link\'s redirects and read the start of the page, without running it and without your cookies. Nothing is sent to us. The site will see your IP address and may notice the link was opened, so only inspect links you were thinking of opening.</string>
+    <string name="ScamShieldInspectResult">Where this link goes</string>
+    <string name="ScamShieldInspectFailed">Couldn\'t finish the check (%1$s).</string>
+    <string name="ScamShieldRedirects">Redirects: %1$d</string>
+    <string name="ScamShieldEndsAt">Ends at: %1$s</string>
+    <string name="ScamShieldPageTitle">Page title: %1$s</string>
+    <string name="ScamShieldAsksPassword">⚠️ The page asks for a password.</string>
+
+    <string name="ScamShieldStrangerCaution">Be careful with this account</string>
+    <string name="ScamShieldStrangerHighRisk">This account looks risky</string>
+    <string name="ScamShieldTrustCardOpen">Details</string>
+    <string name="ScamShieldTrustMenu">Safety check</string>
+    <string name="ScamShieldTrustTitle">Safety check: %1$s</string>
+    <string name="ScamShieldLevelTrusted">🛡 Trusted</string>
+    <string name="ScamShieldLevelOk">✓ Looks normal</string>
+    <string name="ScamShieldLevelUnknown">❔ Stranger: little to go on</string>
+    <string name="ScamShieldLevelCaution">⚠️ Be careful</string>
+    <string name="ScamShieldLevelHighRisk">⛔ High risk</string>
+    <string name="ScamShieldAccountAge">Account made: %1$s (estimate)</string>
+    <string name="ScamShieldNoReportCounts">Telegram doesn\'t share how many times someone was reported. This card uses Telegram\'s own scam and fake labels, the account\'s details, and your own notes.</string>
+    <string name="ScamShieldCasFailed">The ban list couldn\'t be checked just now.</string>
+    <string name="ScamShieldCasCheck">Check public spam ban list</string>
+    <string name="ScamShieldYourNote">Your note: %1$s</string>
+    <string name="ScamShieldAddNote">Add a private note</string>
+    <string name="ScamShieldEditNote">Edit your note</string>
+    <string name="ScamShieldNoteTitle">Private note</string>
+    <string name="ScamShieldNoteExplain">Only you see this. It stays on this phone.</string>
+    <string name="ScamShieldNoteHint">For example: asked me for a code</string>
+    <string name="ScamShieldMarkRisky">Mark risky</string>
+    <string name="ScamShieldMarkTrusted">Mark trusted</string>
+    <string name="ScamShieldClearMark">Clear my mark</string>
+
+    <string name="ScamShieldEnable">Scam Shield</string>
+    <string name="ScamShieldEnableInfo">Checks happen on this phone. Your messages are never sent anywhere for checking.</string>
+    <string name="ScamShieldLinksHeader">Links and messages</string>
+    <string name="ScamShieldBadges">Show safety labels on messages</string>
+    <string name="ScamShieldWarnOpen">Warn before opening risky links</string>
+    <string name="ScamShieldScanText">Spot scam messages</string>
+    <string name="ScamShieldLinksInfo">Labels show next to a message\'s time with no tap needed. \"Inspect\" in a warning goes online only when you tap it.</string>
+    <string name="ScamShieldPeopleHeader">People</string>
+    <string name="ScamShieldStrangerNote">Warn me about risky strangers</string>
+    <string name="ScamShieldCas">Check the public spam ban list (CAS)</string>
+    <string name="ScamShieldCasKey">CAS API key</string>
+    <string name="ScamShieldCasKeyNone">Not set</string>
+    <string name="ScamShieldCasKeySet">Set</string>
+    <string name="ScamShieldCasKeyInfo">CAS by Combot lists accounts banned for spam in many groups. Only the account\'s number is sent, and only when you tap the check.</string>
+    <string name="ScamShieldPeopleInfo">Powered by CAS when switched on. The ban list check sends only the account\'s number to api.cas.chat, when you tap it.</string>
+    <string name="ScamShieldBlocklistHeader">Your blocked sites</string>
+    <string name="ScamShieldBlockSite">Block a site</string>
+    <string name="ScamShieldBlock">Block</string>
+    <string name="ScamShieldRemove">Remove</string>
+    <string name="ScamShieldBlocklistInfo">Links to these sites are always marked dangerous. The list stays on this phone.</string>
+</resources>
