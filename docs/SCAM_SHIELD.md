@@ -51,7 +51,9 @@ report counts. It uses what the app already has:
 - Whether they're a contact or mutual contact, and how many groups you share
 - A rough account age from the account number
 - Photo and username
-- Scam-like messages this phone has seen from them
+- How they've behaved in messages this phone has seen (`BehaviorTracker`): dangerous and
+  suspicious links, scam-like texts, app files, risky posts across several chats, and whether
+  their first private message already pushed a link. Each message counts once.
 - Your own private note and your trusted or risky mark
 - Optionally, CAS (Combot Anti-Spam), a public list of accounts banned for spam
 
@@ -74,7 +76,7 @@ for commercial use.
 ## Code
 
 - `messenger/safety/`: the checks in plain Java (`LinkAnalyzer`, `ScamTextAnalyzer`,
-  `TrustAnalyzer`, `LinkInspector`, `CasChecker`) and `ScamShield` (settings, notes, cache)
+  `TrustAnalyzer`, `BehaviorTracker`, `LinkInspector`, `CasChecker`) and `ScamShield` (settings, notes, cache)
 - `ui/Components/ScamShieldAlerts.java`: warning, inspection and trust card screens
 - `ui/ScamShieldSettingsActivity.java`: the settings page
 - Hooks: `ChatMessageCell.measureTime` (label), `Browser.openUrl` and
@@ -83,6 +85,6 @@ for commercial use.
 
 ## Tests
 
-`TMessagesProj/src/test/java/org/telegram/messenger/safety/` holds 34 JUnit tests for the
+`TMessagesProj/src/test/java/org/telegram/messenger/safety/` holds 40 JUnit tests for the
 checks, including a local HTTP server for Inspect. Run them from Android Studio, or with
 `./gradlew :TMessagesProj:test`.

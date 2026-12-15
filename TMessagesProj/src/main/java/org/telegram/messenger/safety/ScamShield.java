@@ -66,6 +66,7 @@ public final class ScamShield {
     private final SharedPreferences prefs;
     private final SharedPreferences notes;
     private volatile LinkAnalyzer analyzer;
+    private final BehaviorTracker behavior;
     private final LruCache<String, MessageCheck> cache = new LruCache<>(600);
     /** Links you chose to open anyway, so the warning doesn't show twice in a row. */
     private final Map<String, Long> openedAnyway = Collections.synchronizedMap(new java.util.HashMap<>());
@@ -74,6 +75,23 @@ public final class ScamShield {
         Context ctx = ApplicationLoader.applicationContext;
         prefs = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         notes = ctx.getSharedPreferences(NOTES_PREFS, Context.MODE_PRIVATE);
+        final SharedPreferences behaviorPrefs = ctx.getSharedPreferences("scam_shield_behavior", Context.MODE_PRIVATE);
+        behavior = new BehaviorTracker(new BehaviorTracker.Store() {
+            @Override
+            public String get(String key) {
+                return behaviorPrefs.getString(key, null);
+            }
+
+            @Override
+            public void put(String key, String value) {
+                behaviorPrefs.edit().putString(key, value).apply();
+            }
+
+            @Override
+            public void remove(String key) {
+                behaviorPrefs.edit().remove(key).apply();
+            }
+        });
         rebuildAnalyzer();
     }
 
@@ -293,6 +311,7 @@ public final class ScamShield {
             }
         }
         if (verdict == null) verdict = Verdict.NO_RED_FLAGS;
+        recordBehavior(message, reports, textReport, fileFindings);
         MessageCheck check = new MessageCheck(reports, textReport, fileFindings, fileName, verdict, webPage);
         cache.put(key, check);
         return check;
@@ -339,6 +358,34 @@ public final class ScamShield {
 
     // ---- People ----------------------------------------------------------------------------
 
+    private void recordBehavior(MessageObject message, List<LinkAnalyzer.Report> reports,
+                                ScamTextAnalyzer.Report text, List<Finding> fileFindings) {
+        try {
+            BehaviorTracker.Event e = new BehaviorTracker.Event();
+            e.senderId = message.getFromChatId();
+            e.chatId = message.getDialogId();
+            e.messageId = message.getId();
+            e.date = message.messageOwner.date;
+            e.privateChat = e.chatId > 0;
+            e.outgoing = message.isOutOwner();
+            e.links = reports.size();
+            for (LinkAnalyzer.Report r : reports) {
+                if (r.verdict == Verdict.DANGEROUS) e.dangerousLinks++;
+                else if (r.verdict == Verdict.SUSPICIOUS) e.suspiciousLinks++;
+            }
+            e.scamText = text != null && text.verdict.isRisky();
+            e.appFile = fileFindings != null && !fileFindings.isEmpty();
+            behavior.record(e);
+        } catch (Throwable ignore) {
+            // Behavior tracking must never break showing a message.
+        }
+    }
+
+    /** Forgets what this phone recorded about how someone behaved. */
+    public void forgetBehavior(long userId) {
+        behavior.forget(userId);
+    }
+
     /** Builds the input for a trust card from what the app already knows about the user. */
     public TrustAnalyzer.Input trustInput(int account, TLRPC.User user, Boolean casBanned) {
         TrustAnalyzer.Input in = new TrustAnalyzer.Input();
@@ -362,6 +409,8 @@ public final class ScamShield {
         in.myMark = getMark(user.id);
         in.myNote = getNote(user.id);
         in.scamMessagesSeen = getScamMessagesSeen(user.id);
+        BehaviorTracker.Stats stats = behavior.get(user.id);
+        in.behavior = stats.isEmpty() ? null : stats;
         return in;
     }
 

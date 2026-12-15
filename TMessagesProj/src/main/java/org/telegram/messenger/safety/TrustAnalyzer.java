@@ -45,6 +45,10 @@ public final class TrustAnalyzer {
         public String myNote;
         /** Messages they've sent you that looked like scams, counted on this phone. */
         public int scamMessagesSeen;
+        /** How they've behaved in messages this phone has seen. Null when nothing was recorded. */
+        public BehaviorTracker.Stats behavior;
+        /** The current time, so "first seen" can say how long ago. */
+        public long nowMillis = System.currentTimeMillis();
     }
 
     public enum Level {
@@ -172,9 +176,14 @@ public final class TrustAnalyzer {
             facts.add(new Fact(false, "This is a bot, not a person."));
             risk += 5;
         }
-        if (in.scamMessagesSeen > 0) {
-            facts.add(new Fact(false, "Sent you " + in.scamMessagesSeen + (in.scamMessagesSeen == 1 ? " message" : " messages") + " that looked like a scam."));
-            risk += Math.min(50, 25 * in.scamMessagesSeen);
+        BehaviorTracker.Stats b = in.behavior;
+        int scams = Math.max(in.scamMessagesSeen, b == null ? 0 : b.scamMessages);
+        if (scams > 0) {
+            facts.add(new Fact(false, "Sent " + scams + (scams == 1 ? " message" : " messages") + " that looked like a scam."));
+            risk += Math.min(50, 25 * scams);
+        }
+        if (b != null) {
+            risk += behaviorRisk(b, in, facts);
         }
 
         String age = accountAge(in.userId);
@@ -200,6 +209,39 @@ public final class TrustAnalyzer {
             level = Level.LOOKS_OK;
         }
         return new Card(level, risk, facts, age);
+    }
+
+    /** Adds what their messages showed, and returns how much it adds to the risk. */
+    static int behaviorRisk(BehaviorTracker.Stats b, Input in, List<Fact> facts) {
+        int risk = 0;
+        if (b.dangerousLinks > 0) {
+            facts.add(new Fact(false, "Sent " + b.dangerousLinks + (b.dangerousLinks == 1 ? " dangerous link." : " dangerous links.")));
+            risk += Math.min(60, 30 * b.dangerousLinks);
+        }
+        if (b.suspiciousLinks > 0) {
+            facts.add(new Fact(false, "Sent " + b.suspiciousLinks + (b.suspiciousLinks == 1 ? " suspicious link." : " suspicious links.")));
+            risk += Math.min(30, 10 * b.suspiciousLinks);
+        }
+        if (b.appFiles > 0) {
+            facts.add(new Fact(false, "Sent " + (b.appFiles == 1 ? "an app or program file." : b.appFiles + " app or program files.")));
+            risk += 20;
+        }
+        if (b.riskyChatCount() >= 2) {
+            facts.add(new Fact(false, "Posted risky things in " + b.riskyChatCount() + " different chats you're in."));
+            risk += 20;
+        }
+        if (b.firstPrivateMessageHadLink && !in.contact && !in.mutualContact) {
+            facts.add(new Fact(false, "Their first message to you already had a link or a file."));
+            risk += 15;
+        }
+        if (b.linkMessages > 0 && b.dangerousLinks == 0 && b.suspiciousLinks == 0) {
+            facts.add(new Fact(true, "Links they sent had no red flags."));
+        }
+        String seen = BehaviorTracker.ago(b.firstSeen, in.nowMillis);
+        if (seen != null) {
+            facts.add(new Fact(true, "First message you've seen from them: " + seen + "."));
+        }
+        return risk;
     }
 
     /**
