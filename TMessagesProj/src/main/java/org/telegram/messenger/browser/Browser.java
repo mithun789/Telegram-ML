@@ -367,6 +367,15 @@ public class Browser {
         if (context == null || uri == null) {
             return;
         }
+        {
+            // Scam Shield: stop risky links with a warning before they open.
+            final Uri shieldUri = uri;
+            final boolean shieldAllowCustom = _allowCustom, shieldTryTelegraph = tryTelegraph;
+            if (org.telegram.ui.Components.ScamShieldAlerts.interceptOpen(context, shieldUri, () ->
+                    openUrl(context, shieldUri, shieldAllowCustom, shieldTryTelegraph, forceNotInternalForApps, inCaseLoading, browser, allowIntent, allowInAppBrowser, forceRequest, keepWebAuthTokens))) {
+                return;
+            }
+        }
         FeedReports.pendingLink.opened(uri.toString()); // a chat's open_link, sent at the open
         if (!keepWebAuthTokens) {
             uri = withoutWebAuthTokens(uri);

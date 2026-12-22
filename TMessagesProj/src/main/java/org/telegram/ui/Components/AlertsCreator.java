@@ -1787,6 +1787,15 @@ public class AlertsCreator {
 
     public static void showOpenUrlAlert(Context context, String url, boolean punycode, boolean tryTelegraph, boolean ask, boolean forceNotInternalForApps, long inlineReturn, Browser.Progress progress, @Nullable TLRPC.WebPage webPage, Theme.ResourcesProvider resourcesProvider) {
         if (!AndroidUtilities.isContextSafe(context)) return;
+        // Scam Shield: a risky link gets the safety warning, with what's inside, instead of the usual prompt.
+        final org.telegram.messenger.safety.LinkAnalyzer.Report shieldReport = org.telegram.messenger.safety.ScamShield.getInstance().warningFor(url, null);
+        if (shieldReport != null) {
+            ScamShieldAlerts.showLinkWarning(context, shieldReport, webPage, resourcesProvider, () -> {
+                org.telegram.messenger.safety.ScamShield.getInstance().allowOnce(url);
+                Browser.openUrl(context, Uri.parse(url), inlineReturn == 0, tryTelegraph, progress);
+            });
+            return;
+        }
         final String scheme = url == null ? null : Uri.parse(url).getScheme();
         if (Browser.isInternalUrl(url, null) || !ask || "mailto".equalsIgnoreCase(scheme)) {
             Browser.openUrl(context, Uri.parse(url), inlineReturn == 0, tryTelegraph, forceNotInternalForApps && checkInternalBotApp(url), progress, null, false, true, false);

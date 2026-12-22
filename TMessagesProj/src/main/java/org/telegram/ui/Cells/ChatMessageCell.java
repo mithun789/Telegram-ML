@@ -15769,6 +15769,13 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 currentTimeString = TextUtils.concat(formatString(R.string.MessageScheduledRepeatSeconds, period), ", ", currentTimeString);
             }
         }
+        if (!currentMessageObject.scheduled && currentTimeString != null) {
+            // Scam Shield: show a safety label for links, files and scam-like texts, with no tap needed.
+            final CharSequence safetyBadge = org.telegram.messenger.safety.ScamShield.getInstance().timeBadge(currentMessageObject);
+            if (safetyBadge != null) {
+                currentTimeString = TextUtils.concat(safetyBadge, "  ", currentTimeString);
+            }
+        }
         timeTextWidth = timeWidth = (int) Math.ceil(Theme.chat_timePaint.measureText(currentTimeString, 0, currentTimeString == null ? 0 : currentTimeString.length()));
         if (currentMessageObject.scheduled && currentMessageObject.messageOwner.date == 0x7FFFFFFE || currentMessageObject.notime) {
             timeWidth -= dp(8);
