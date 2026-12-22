@@ -34,7 +34,7 @@ public final class ScamTextAnalyzer {
     static {
         // Asking for the login code or passwords: the most common way Telegram accounts are stolen.
         RULES.add(new Rule("asks_for_code", 70,
-                "(send|share|give|tell|forward|type)\\b.{0,30}\\b(the |your |me the |me your )?(login |verification |sms |telegram |6[- ]digit |5[- ]digit )?(code|otp|pin|password|2fa|cvv|seed phrase|recovery phrase|private key)\\b"
+                "(send|share|give|tell|forward|type)\\b.{0,30}\\b((login|verification|verify|sms|telegram|confirmation|security|one[- ]time|6[- ]digit|5[- ]digit|4[- ]digit) (code|pin)|otp|password|passcode|2fa|cvv|seed phrase|recovery phrase|private key)\\b"
                         + "|\\bcode (you|u) (just )?(got|received)\\b|\\bscreenshot of (the|your) code\\b",
                 "Asks for a login code, password or seed phrase. Never share these with anyone, not even \"Telegram support\"."));
         RULES.add(new Rule("account_threat", 45,
@@ -84,6 +84,46 @@ public final class ScamTextAnalyzer {
         RULES.add(new Rule("apk_install", 35,
                 "\\b(install|download)\\b.{0,30}\\b(this |the |our )?(apk|app file|\\.apk)\\b",
                 "Asks you to install an app file sent in chat, a common way to spread phone malware."));
+    }
+
+    static {
+        // Sri Lanka: Sinhala script and Singlish (Sinhala written in English letters).
+        // Sinhala words are written here without the zero-width joiner, because normalize() removes it.
+        RULES.add(new Rule("asks_for_code_si", 70,
+                "(otp|කේතය|කෝඩ්|පින්|මුරපදය).{0,30}(එවන්න|දෙන්න|කියන්න|ශෙයා)"
+                        + "|(එවන්න|දෙන්න|කියන්න).{0,20}(otp|කේතය|කෝඩ්|මුරපදය)"
+                        + "|\\b(otp|pin|password|verification code|sms code) ?(eka|ek|number eka)\\b.{0,25}\\b(ewanna|ewpan|denna|dipan|kiyanna|kiyapan|send karanna|share karanna|danna)\\b",
+                "Asks for an OTP, PIN or password. Never share these with anyone, not even someone who says they're from your bank or Telegram."));
+        RULES.add(new Rule("account_threat_si", 45,
+                "(ගිණුම|ගිණුමක්).{0,40}(අවහිර|අත්හිටුව|මකා|වසා)"
+                        + "|\\b(account|number|sim) ?(eka|ek)\\b.{0,30}\\b(block|delete|suspend|cut|lock)\\b.{0,15}\\b(wenawa|wei|karanawa|wela|karala)\\b",
+                "Threatens that your account or number will be blocked, to rush you."));
+        RULES.add(new Rule("giveaway_si", 35,
+                "(ත්යාග|ලොතරැයි|ජයග්රාහක|දිනුම|දිනා ඇත|දිනුවා)"
+                        + "|\\b(oya|oyata|obata|obage)\\b.{0,20}\\b(dinuwa|dinala|dinuma)\\b|\\b(prize|gift|lottery|reward) ?(eka|ek)\\b.{0,30}\\b(ganna|claim|labenawa|denawa)\\b",
+                "Says you won a prize or a lottery. Surprise prizes from strangers are a common trap."));
+        RULES.add(new Rule("upfront_fee_si", 45,
+                "(ගාස්තුව|ගාස්තුවක්|බද්ද).{0,30}(ගෙවන්න|ගෙවිය|එවන්න)"
+                        + "|\\b(fee|charge|charges|tax|customs|gaana) ?(eka|ek)?\\b.{0,20}\\b(gewanna|gewala|pay karanna|ewanna|danna)\\b",
+                "Asks you to pay a fee first to receive money, a prize or a parcel."));
+        RULES.add(new Rule("easy_money_job_si", 40,
+                "(ගෙදර ඉඳන්|ගෙදර සිට).{0,40}(රුපියල්|සල්ලි|ආදායම|මුදල්|රැකියා)"
+                        + "|\\b(gedara|gedra) (idan|indan|sita)\\b.{0,40}\\b(salli|income|hamba|rs|rupiyal|job|wada)\\b"
+                        + "|\\b(dawasata|dawasakata|paeyata|payata)\\b.{0,10}(rs\\.? ?)?\\d{1,3},?\\d{3}",
+                "Offers easy money from home, a common recruitment scam."));
+        // Weak alone (friends ask each other for reloads), so it only counts next to other signs.
+        RULES.add(new Rule("mobile_money", 20,
+                "\\b(ez ?cash|m ?cash|frimi|genie|reload)\\b.{0,40}\\b(send|transfer|ewanna|danna|karanna|pay|gewanna)\\b"
+                        + "|\\b(send|transfer|ewanna|danna|pay|gewanna|gewala)\\b.{0,40}\\b(ez ?cash|m ?cash|frimi|reload card|reload)\\b"
+                        + "|(ඊසි කෑෂ්|රීලෝඩ්).{0,30}(එවන්න|දාන්න)",
+                "Asks for payment by eZ Cash, mCash or a reload, which can't be reversed."));
+        RULES.add(new Rule("fake_bank_lk", 40,
+                "\\b(boc|bank of ceylon|people'?s bank|peoples bank|commercial bank|combank|sampath|hnb|hatton national|nsb|ndb|seylan|dfcc|nations trust|dialog|mobitel|hutch|airtel|slt)\\b.{0,60}\\b(otp|pin|card number|cvv|verify|update (your )?(details|account|kyc)|kyc|blocked?|suspend)",
+                "Says it's from a Sri Lankan bank or phone company and asks for details. They never ask for an OTP or PIN by message."));
+        RULES.add(new Rule("fake_parcel_lk", 35,
+                "\\b(sl ?post|sri lanka post|courier|parcel|package|pakage|delivery)\\b.{0,60}\\b(customs|held|on hold|redeliver|re-?deliver|re-?schedule|clearance|unpaid|address (is )?incomplete)"
+                        + "|(පාර්සලය|පාර්සල්|තැපැල්).{0,40}(ගාස්තු|ගෙවන්න|රඳවා)",
+                "Says a parcel is held until you pay. Fake delivery messages are a common trap."));
     }
 
     /** What the check found in one message. */
@@ -141,7 +181,7 @@ public final class ScamTextAnalyzer {
     static String normalize(String text) {
         String s = text.toLowerCase(Locale.ROOT)
                 .replace('€', 'e')
-                .replace('​', ' ').replace('‌', ' ').replace('‍', ' ').replace('⁠', ' ');
+                .replace("\u200B", "").replace("\u200C", "").replace("\u200D", "").replace("\u2060", "").replace("\uFEFF", "");
         // Join single letters split by dots or spaces: "v.e.r.i.f.y" -> "verify"
         java.util.regex.Matcher m = Pattern.compile("\\b(?:[a-z][. ]){3,}[a-z]\\b").matcher(s);
         StringBuffer sb = new StringBuffer();

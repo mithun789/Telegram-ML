@@ -42,6 +42,12 @@ Patterns common in scams: asking for a login code, "your account will be deleted
 support, crypto doubling, guaranteed profit, upfront fees, gift cards, remote-access apps,
 "install this APK", moving to another app. Urgency alone doesn't flag a message.
 
+It also reads Sri Lankan scams in Sinhala script and in Singlish: OTP and PIN requests
+("otp eka ewanna"), account-block threats, lottery and prize messages, "pay the fee first",
+work-from-home money offers, eZ Cash or reload payments, fake bank or phone company alerts
+(BOC, Commercial Bank, Dialog and others) and fake parcel or customs messages. Ordinary
+chats such as asking a friend for a reload or "send me the code for the Unity project" stay quiet.
+
 ## How people are judged (`TrustAnalyzer`)
 
 Telegram doesn't share how many times an account was reported, so the trust card can't show
@@ -76,7 +82,7 @@ for commercial use.
 ## Code
 
 - `messenger/safety/`: the checks in plain Java (`LinkAnalyzer`, `ScamTextAnalyzer`,
-  `TrustAnalyzer`, `BehaviorTracker`, `LinkInspector`, `CasChecker`) and `ScamShield` (settings, notes, cache)
+  `TrustAnalyzer`, `BehaviorTracker`, `LinkFinder`, `LinkInspector`, `CasChecker`) and `ScamShield` (settings, notes, cache)
 - `ui/Components/ScamShieldAlerts.java`: warning, inspection and trust card screens
 - `ui/ScamShieldSettingsActivity.java`: the settings page
 - Hooks: `ChatMessageCell.measureTime` (label), `Browser.openUrl` and
@@ -85,6 +91,6 @@ for commercial use.
 
 ## Tests
 
-`TMessagesProj/src/test/java/org/telegram/messenger/safety/` holds 40 JUnit tests for the
+`TMessagesProj/src/test/java/org/telegram/messenger/safety/` holds 53 JUnit tests for the
 checks, including a local HTTP server for Inspect. Run them from Android Studio, or with
 `./gradlew :TMessagesProj:test`.
