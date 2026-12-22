@@ -24,8 +24,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Scam Shield: the Android side of the on-device checks.
@@ -242,9 +240,6 @@ public final class ScamShield {
         }
     }
 
-    private static final Pattern PLAIN_URL = Pattern.compile(
-            "(?i)\\b((?:https?://|www\\.)[^\\s<>\"]+|[a-z0-9][a-z0-9-]{0,62}(?:\\.[a-z0-9-]{1,63})*\\.(?:com|net|org|io|me|app|xyz|top|lk|info|biz|ru|cc|co|link|click|live|site|online|shop)(?:/[^\\s<>\"]*)?)");
-
     /** Checks a message on the phone. Cached, so it's cheap to call while drawing. */
     public MessageCheck check(MessageObject message) {
         if (message == null || message.messageOwner == null || !isEnabled()) return null;
@@ -266,8 +261,7 @@ public final class ScamShield {
             }
         }
         if (urls.isEmpty() && !text.isEmpty()) {
-            Matcher m = PLAIN_URL.matcher(text);
-            while (m.find() && urls.size() < 10) urls.put(trimPunctuation(m.group(1)), null);
+            for (String u : LinkFinder.find(text)) urls.put(u, null);
         }
         TLRPC.MessageMedia media = MessageObject.getMedia(owner);
         TLRPC.WebPage webPage = media != null ? media.webpage : null;
@@ -417,12 +411,5 @@ public final class ScamShield {
     private static String substring(String text, int offset, int length) {
         if (text == null || offset < 0 || length <= 0 || offset + length > text.length()) return null;
         return text.substring(offset, offset + length);
-    }
-
-    private static String trimPunctuation(String url) {
-        while (!url.isEmpty() && ".,;:!?)]}'\"".indexOf(url.charAt(url.length() - 1)) >= 0) {
-            url = url.substring(0, url.length() - 1);
-        }
-        return url;
     }
 }
